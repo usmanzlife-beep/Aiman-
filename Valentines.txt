@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 💖</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    color: white;
+}
+
+.card {
+    background: rgba(0,0,0,0.25);
+    padding: 30px 20px;
+    border-radius: 20px;
+    text-align: center;
+    width: 90%;
+    max-width: 420px;
+    z-index: 3;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 25px;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+button, a.share-btn {
+    font-size: 1.2rem;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+}
+
+#yesBtn {
+    background: #ff2e63;
+}
+
+#noBtn {
+    background: #444;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.final-message {
+    display: none;
+    font-size: 1.7rem;
+    margin-top: 15px;
+    animation: fadeIn 1.5s ease forwards;
+}
+
+.share-btn {
+    display: none;
+    margin-top: 15px;
+    background: #25D366;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+#fireworks { z-index: 1; }
+#hearts { z-index: 2; }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+<canvas id="hearts"></canvas>
+
+<div class="card">
+    <h1 id="question">Aiman, will you be my Valentine? 💘</h1>
+
+    <div class="buttons" id="buttons">
+        <button id="yesBtn" onclick="startCelebration()">YES ❤️</button>
+        <button id="noBtn" onclick="funnyNo()">NO 😒</button>
+    </div>
+
+    <div class="final-message" id="finalMessage">
+        💖 Your Man Usman Loves You Alot ❤️
+    </div>
+
+    <a class="share-btn" id="whatsappBtn"
+       href="https://wa.me/?text=I%20said%20YES%20to%20Usman%20💖%20Best%20Valentine%20Ever!"
+       target="_blank">
+       Share YES on WhatsApp 💬
+    </a>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_50b9e8d6b6.mp3">
+</audio>
+
+<script>
+/* Music */
+const music = document.getElementById("bgMusic");
+let started = false;
+function playMusic() {
+    if (!started) {
+        music.play().catch(()=>{});
+        started = true;
+    }
+}
+
+/* Funny NO */
+const noTexts = [
+    "NO 😒","Are you sure? 🤨","Think again 😏",
+    "Don’t break my heart 💔","This is getting awkward 😳",
+    "Okay okay… YES? 😌"
+];
+let noCount = 0;
+const noBtn = document.getElementById("noBtn");
+
+function funnyNo() {
+    playMusic();
+    noCount++;
+    if (noCount < noTexts.length) noBtn.innerText = noTexts[noCount];
+    noBtn.style.transform = `scale(${Math.max(0.5,1-noCount*0.1)}) translate(${Math.random()*30-15}px)`;
+}
+
+/* Fireworks */
+const fw = document.getElementById("fireworks");
+const fctx = fw.getContext("2d");
+
+/* Hearts */
+const hc = document.getElementById("hearts");
+const hctx = hc.getContext("2d");
+
+function resize() {
+    fw.width = hc.width = window.innerWidth;
+    fw.height = hc.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let fireworks = [];
+let hearts = [];
+
+function firework(x,y){
+    for(let i=0;i<80;i++){
+        fireworks.push({
+            x,y,
+            a:Math.random()*Math.PI*2,
+            s:Math.random()*4+2,
+            l:80,
+            c:`hsl(${Math.random()*360},100%,70%)`
+        });
+    }
+}
+
+function heart(){
+    hearts.push({
+        x:Math.random()*hc.width,
+        y:hc.height+20,
+        s:Math.random()*1.5+0.5,
+        v:Math.random()*1+0.5
+    });
+}
+
+function animate(){
+    fctx.clearRect(0,0,fw.width,fw.height);
+    hctx.clearRect(0,0,hc.width,hc.height);
+
+    fireworks.forEach((p,i)=>{
+        p.x+=Math.cos(p.a)*p.s;
+        p.y+=Math.sin(p.a)*p.s;
+        p.l--;
+        fctx.fillStyle=p.c;
+        fctx.beginPath();
+        fctx.arc(p.x,p.y,2,0,Math.PI*2);
+        fctx.fill();
+        if(p.l<=0) fireworks.splice(i,1);
+    });
+
+    hearts.forEach((h,i)=>{
+        h.y-=h.v;
+        hctx.font=`${20*h.s}px serif`;
+        hctx.fillText("❤️",h.x,h.y);
+        if(h.y<-20) hearts.splice(i,1);
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* YES */
+function startCelebration(){
+    playMusic();
+    document.getElementById("question").style.display="none";
+    document.getElementById("buttons").style.display="none";
+    document.getElementById("finalMessage").style.display="block";
+    document.getElementById("whatsappBtn").style.display="inline-block";
+
+    setInterval(()=>firework(Math.random()*fw.width,Math.random()*fw.height/1.5),500);
+    setInterval(heart,300);
+}
+</script>
+
+</body>
+</html>
